@@ -14,7 +14,7 @@ extern "C" void print_status_attach(void)
 
     lv_obj_t *lbl = lv_label_create(ui_SwitchStatusPanel);
     lv_obj_set_width(lbl, 130);
-    lv_label_set_long_mode(lbl, LV_LABEL_LONG_DOTS);
+    lv_label_set_long_mode(lbl, LV_LABEL_LONG_DOT);
     lv_label_set_text(lbl, "");
     lv_obj_set_style_text_align(lbl, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(lbl, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
