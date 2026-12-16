@@ -37,15 +37,28 @@ static bool lv_initialized = false;
 // Set to 1 to mirror touch Y. Needed with SUNTON_TFT_ROTATION 1 and touch offset 2.
 #define TOUCH_FLIP_Y 1
 
+#ifdef SUNTON_ESP32_320_240
+// Two 20-line buffers: LVGL draws into one while DMA sends the other
+#define DISP_BUF_SIZE (EXAMPLE_LCD_H_RES * 20)
+static lv_color_t disp_buf[DISP_BUF_SIZE];
+static lv_color_t disp_buf2[DISP_BUF_SIZE];
+#else
 #define DISP_BUF_SIZE (EXAMPLE_LCD_H_RES * 10)
 static lv_color_t disp_buf[DISP_BUF_SIZE];
+#endif
 
 void usr_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *color_p) 
 {
     uint32_t w = (area->x2 - area->x1 + 1);
     uint32_t h = (area->y2 - area->y1 + 1);
 
-#if defined(WT32_SC01_PLUS_LGFX) or defined(SUNTON_ESP32_320_240)
+#if defined(SUNTON_ESP32_320_240)
+    // The display has its own SPI bus, so the transaction can stay open.
+    // pushImageDMA waits for the previous transfer before starting.
+    if (tft.getStartCount() == 0) tft.startWrite();
+    tft.pushImageDMA(area->x1, area->y1, w, h, (lgfx::swap565_t *)&color_p->full);
+    lv_disp_flush_ready(disp);
+#elif defined(WT32_SC01_PLUS_LGFX)
     tft.startWrite();
     tft.setAddrWindow(area->x1, area->y1, w, h);
     tft.pushColors((uint16_t *)&color_p->full, w * h, false);
@@ -69,6 +82,14 @@ void usr_disp_flush(lv_disp_drv_t *disp, const lv_area_t *area, lv_color_t *colo
 }
 
 uint8_t read_touchpad_cmd[11] = {0xb5, 0xab, 0xa5, 0x5a, 0x0, 0x0, 0x0, 0x8};
+// Screen sleep: the panel turns off after this long without a touch.
+// Any touch wakes it. Set to 0 to never sleep.
+#define SCREEN_SLEEP_MS (5UL * 60UL * 1000UL)
+
+static bool     screen_asleep      = false;
+static bool     screen_wait_release = false;   // ignore touches until the finger lifts after a wake
+static uint32_t last_touch_ms      = 0;
+
 void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {
 
 #if defined(WT32_SC01_PLUS_LGFX) or defined(SUNTON_ESP32_320_240)
@@ -96,6 +117,32 @@ void my_touchpad_read(lv_indev_drv_t *indev_driver, lv_indev_data_t *data) {
     }
 #endif
     //Serial.printf("touch   (x,y,g): (%03d,%03d,%3d)\n", touchX, touchY, gesture);
+
+    if (!touched)
+    {
+        screen_wait_release = false;
+        if (SCREEN_SLEEP_MS && !screen_asleep && lv_tick_elaps(last_touch_ms) >= SCREEN_SLEEP_MS)
+        {
+            tft.sleep();
+            screen_asleep = true;
+        }
+    }
+    else
+    {
+        last_touch_ms = lv_tick_get();
+        if (screen_asleep)
+        {
+            // The touch that wakes the screen should not press anything
+            tft.wakeup();
+            screen_asleep = false;
+            screen_wait_release = true;
+        }
+        if (screen_wait_release)
+        {
+            data->state = LV_INDEV_STATE_REL;
+            return;
+        }
+    }
 
     if (!touched) 
     {
@@ -205,6 +252,9 @@ void lvgl_hal_init(void) {
     if (!hw_setup) 
     {
         tft.init();
+        #ifdef SUNTON_ESP32_320_240
+            tft.initDMA();
+        #endif
         #ifdef WT32_SC01_PLUS_LGFX
             tft.setRotation(1);
         #else
@@ -257,7 +307,11 @@ void lvgl_hal_init(void) {
     }
     lv_disp_draw_buf_init(&draw_buf, buf, buf1, EXAMPLE_LCD_H_RES * EXAMPLE_LCD_V_RES);
 #else
+    #ifdef SUNTON_ESP32_320_240
+    lv_disp_draw_buf_init(&draw_buf, disp_buf, disp_buf2, DISP_BUF_SIZE);
+    #else
     lv_disp_draw_buf_init(&draw_buf, disp_buf, NULL, DISP_BUF_SIZE);
+    #endif
 #endif
     lv_disp_drv_init(&disp_drv);
     disp_drv.hor_res = EXAMPLE_LCD_H_RES;
