@@ -31,7 +31,7 @@ ui_LblLoad = lv_label_create(ui_LoadTool);
 lv_obj_set_width( ui_LblLoad, LV_SIZE_CONTENT);  /// 1
 lv_obj_set_height( ui_LblLoad, LV_SIZE_CONTENT);   /// 1
 lv_obj_set_align( ui_LblLoad, LV_ALIGN_CENTER );
-lv_label_set_text(ui_LblLoad,"Load\nLane");
+lv_label_set_text(ui_LblLoad,"Activate\nLane");
 lv_obj_set_style_text_align(ui_LblLoad, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN| LV_STATE_DEFAULT);
 
 ui_EjectLane = lv_btn_create(ui_PnlFunctions);
