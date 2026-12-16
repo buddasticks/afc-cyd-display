@@ -46,10 +46,24 @@ void lvgl_set_current_leg()
 
 void lvgl_set_tool_status()
 {
-    const char *toolStatus = lv_label_get_text(ui_LblToolStatus);
-    if (strcmp(toolStatus, extruderLaneLoaded.c_str()) != -1)
+    // The toolhead holds one lane, so show its tool number: "lane1" -> "T0"
+    char text[8] = "-none-";
+    if (extruderLaneLoaded.startsWith("lane"))
     {
-        lv_label_set_text(ui_LblToolStatus, extruderLaneLoaded.c_str());
+        int lane = extruderLaneLoaded.substring(4).toInt();
+        for (int n = 0; n < 4; n++)
+        {
+            if (legLane[n] == lane && legMapTool[n] >= 0)
+            {
+                snprintf(text, sizeof(text), "T%d", legMapTool[n]);
+                break;
+            }
+        }
+    }
+    const char *toolStatus = lv_label_get_text(ui_LblToolStatus);
+    if (strcmp(toolStatus, text) != 0)
+    {
+        lv_label_set_text(ui_LblToolStatus, text);
     }
 }
 
@@ -75,7 +89,9 @@ void lvgl_set_leg_status()
             lv_label_set_text(slots[n], buffer);
 
         //lv_obj_set_style_bg_color(btn[n], activeLane==legLane[n] ? activeColor : legLoad[n] ? loadedColor : unloadedColor, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(btn[n], legLoad[n] ? theme_slot_color(THEME_SLOT_LOADED) : theme_slot_color(THEME_SLOT_UNLOADED), LV_PART_MAIN);
+        lv_color_t want = legLoad[n] ? theme_slot_color(THEME_SLOT_LOADED) : theme_slot_color(THEME_SLOT_UNLOADED);
+        if (lv_obj_get_style_bg_color(btn[n], LV_PART_MAIN).full != want.full)
+            lv_obj_set_style_bg_color(btn[n], want, LV_PART_MAIN);
         }
 }
 
@@ -89,7 +105,7 @@ void lvgl_set_nozzle_temp()
 }
 
 void lvgl_set_bed_temp(){
-    if(moonraker.data.nozzle_actual != atoi(lv_label_get_text(ui_LblBed))){
+    if(moonraker.data.bed_actual != atoi(lv_label_get_text(ui_LblBed))){
         char buffer[12];
         sprintf(buffer, "%d", moonraker.data.bed_actual);
         lv_label_set_text(ui_LblBed, buffer);
@@ -97,6 +113,10 @@ void lvgl_set_bed_temp(){
 }
 
 void lvgl_set_params(){
+        // The data only arrives about once a second
+        static uint32_t last = 0;
+        if (lv_tick_elaps(last) < 200) return;
+        last = lv_tick_get();
         lvgl_set_current_leg();
         lvgl_set_tool_status();
         lvgl_set_hub_status();
@@ -114,6 +134,6 @@ void lvgl_ui_task(void * parameter) {
         lv_timer_handler();
         lastLvglUpdate = xTaskGetTickCount();
         lvglTaskHeartbeat = true;
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(5));
     }
 }
