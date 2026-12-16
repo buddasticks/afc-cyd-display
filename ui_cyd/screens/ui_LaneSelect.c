@@ -7,6 +7,7 @@
 
 void ui_page2_attach_gesture(lv_obj_t *screen);
 void buttons_apply_page1(void);
+void print_status_attach(void);
 
 void ui_LaneSelect_screen_init(void)
 {
@@ -273,5 +274,6 @@ lv_obj_add_event_cb(ui_BtnG32, ui_event_BtnG32, LV_EVENT_ALL, NULL);
 ui_page2_attach_gesture(ui_LaneSelect);
 
 buttons_apply_page1();
+print_status_attach();
 
 }
