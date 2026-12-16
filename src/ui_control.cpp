@@ -1,6 +1,7 @@
 // Third page: general AFC controls, and the colour settings screen.
 // Swipe left from page 2 to reach it, swipe right to go back.
 #include "ui.h"
+#include "hold.h"
 #include "ui_pages.h"
 #include "theme.h"
 #include "custom_buttons.h"
@@ -75,6 +76,7 @@ static lv_obj_t *build_control(void)
     for (int i = 0; i < 7; i++) {
         ctrl_btns[i] = make_btn(scr, xs[i % 3], ys[i / 3], 90, 60, names[i],
                                 theme_slot_color(THEME_SLOT_BUTTON), cmd_cb, i);
+        hold_guard(ctrl_btns[i], HOLD_ID_CONTROL + i);
     }
     ctrl_btns[7] = make_btn(scr, xs[1], ys[2], 90, 60, "Colours", theme_grey(), open_settings_cb, 0);
 
@@ -167,5 +169,4 @@ static void refresh_everything(void)
 {
     page2_refresh_colours();
     control_refresh_colours();
-    buttons_apply_page1();
 }
