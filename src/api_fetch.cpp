@@ -2,6 +2,9 @@
 
 #undef DEBUG_OUTPUT_FETCH
 
+// Home screen data, in ui_status.cpp
+void home_parse(JsonObject status);
+
 String apiURL;
 float eventTime;
 
@@ -92,6 +95,7 @@ void ParseAPIResponse(const String &jsonResponse)
     }
 
     eventTime = doc["result"]["eventtime"].as<float>();
+    home_parse(status);
 
     // ---- Print state ----
     JsonObject ps = status["print_stats"];
