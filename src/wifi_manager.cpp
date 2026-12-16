@@ -149,8 +149,6 @@ void loadCredentials()
         DEBUG_PRINTLN("Loaded Wi-Fi credentials and target host from memory.");
         DEBUG_PRINT("SSID: ");
         DEBUG_PRINTLN(targetSSID); // Print SSID
-        DEBUG_PRINT("Password: ");
-        DEBUG_PRINTLN(targetPassword); // Print Password
         DEBUG_PRINT("Host: ");
         DEBUG_PRINTLN(targetHost);
 
