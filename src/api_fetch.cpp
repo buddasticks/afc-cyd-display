@@ -19,6 +19,9 @@ char currentLoadBuffer[32] = "";
 int numUnits;
 int numLanes;
 uint32_t lastApiUpdate;
+String printState;
+String printFilename;
+float  printProgress = 0.0f;
 HTTPClient http;
 
 void fetchDataTask(void *pvParameters)
@@ -89,6 +92,17 @@ void ParseAPIResponse(const String &jsonResponse)
     }
 
     eventTime = doc["result"]["eventtime"].as<float>();
+
+    // ---- Print state ----
+    JsonObject ps = status["print_stats"];
+    if (!ps.isNull()) {
+        printState    = ps["state"].as<String>();
+        printFilename = ps["filename"].as<String>();
+    }
+    JsonObject ds = status["display_status"];
+    if (!ds.isNull()) {
+        printProgress = ds["progress"] | 0.0f;
+    }
 
     // ---- AFC top-level: current lane being loaded ----
     JsonObject afc = status["AFC"];
