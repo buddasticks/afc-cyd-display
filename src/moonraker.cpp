@@ -206,7 +206,7 @@ void moonraker_post_task(void *parameter)
     {
         moonraker.http_post_loop();
         lastPostUpdate = xTaskGetTickCount();
-        vTaskDelay(pdMS_TO_TICKS(500));
+        vTaskDelay(pdMS_TO_TICKS(50));
     }
 }
 
