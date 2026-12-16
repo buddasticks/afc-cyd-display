@@ -4,6 +4,7 @@
 #include "api_fetch.h"
 #include "moonraker.h"
 #include "lvgl.h"
+#include "theme.h"
 #include <stdio.h>
 
 static void change_tool_cb(lv_event_t *e)
@@ -26,7 +27,7 @@ extern "C" void ui_lanefunc_add_change_tool(lv_obj_t *screen)
     lv_obj_set_size(btn, 160, 50);
     lv_obj_set_align(btn, LV_ALIGN_CENTER);
     lv_obj_clear_flag(btn, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_style_bg_color(btn, lv_color_hex(0x2095F6), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(btn, theme_slot_color(THEME_SLOT_BUTTON), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(btn, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t *label = lv_label_create(btn);
@@ -35,4 +36,9 @@ extern "C" void ui_lanefunc_add_change_tool(lv_obj_t *screen)
     lv_obj_center(label);
 
     lv_obj_add_event_cb(btn, change_tool_cb, LV_EVENT_CLICKED, NULL);
+
+    // Recolour the existing buttons on this screen
+    lv_obj_set_style_bg_color(ui_LoadTool, theme_slot_color(THEME_SLOT_BUTTON), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_EjectLane, theme_slot_color(THEME_SLOT_BUTTON), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Back, theme_slot_color(THEME_SLOT_BUTTON), LV_PART_MAIN | LV_STATE_DEFAULT);
 }
