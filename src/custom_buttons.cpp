@@ -2,6 +2,7 @@
 // changed from the web page at /buttons. The display reads them when it builds
 // its screens and runs the stored command when a button is pressed.
 #include "custom_buttons.h"
+#include "theme.h"
 #include "ui.h"
 #include "moonraker.h"
 #include "lvgl.h"
@@ -82,12 +83,25 @@ static void set_btn_label(lv_obj_t *btn, const String &text)
     lv_label_set_text(lbl, t.c_str());
 }
 
+static void set_btn_colour(lv_obj_t *btn, int id)
+{
+    if (btn == NULL) return;
+    lv_obj_set_style_bg_color(btn,
+        buttons_has_command(id) ? theme_slot_color(THEME_SLOT_BUTTON) : theme_grey(),
+        LV_PART_MAIN | LV_STATE_DEFAULT);
+}
+
 extern "C" void buttons_apply_page1(void)
 {
     set_btn_label(ui_BtnUnload, buttons_get_label(0));
     set_btn_label(ui_BtnBrush,  buttons_get_label(1));
     set_btn_label(ui_BtnCut,    buttons_get_label(2));
     set_btn_label(ui_BtnG32,    buttons_get_label(3));
+
+    set_btn_colour(ui_BtnUnload, 0);
+    set_btn_colour(ui_BtnBrush,  1);
+    set_btn_colour(ui_BtnCut,    2);
+    set_btn_colour(ui_BtnG32,    3);
 }
 
 // ---- web page ----
