@@ -1,4 +1,6 @@
 #include "lvgl_usr.h"
+#include "theme.h"
+#include "ui_pages.h"
 #include "api_fetch.h"
 
 void lv_popup_warning(const char * warning, bool clickable);
@@ -73,7 +75,7 @@ void lvgl_set_leg_status()
             lv_label_set_text(slots[n], buffer);
 
         //lv_obj_set_style_bg_color(btn[n], activeLane==legLane[n] ? activeColor : legLoad[n] ? loadedColor : unloadedColor, LV_PART_MAIN);
-        lv_obj_set_style_bg_color(btn[n], lv_color_hex(legColor[n]), LV_PART_MAIN);
+        lv_obj_set_style_bg_color(btn[n], legLoad[n] ? theme_slot_color(THEME_SLOT_LOADED) : theme_slot_color(THEME_SLOT_UNLOADED), LV_PART_MAIN);
         }
 }
 
@@ -101,6 +103,7 @@ void lvgl_set_params(){
         lvgl_set_leg_status();
         lvgl_set_nozzle_temp();
         lvgl_set_bed_temp();
+        print_status_update();
 }
 
 void lvgl_ui_task(void * parameter) {
@@ -114,4 +117,3 @@ void lvgl_ui_task(void * parameter) {
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
-
