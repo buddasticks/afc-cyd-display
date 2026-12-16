@@ -16,13 +16,4 @@ String buttons_page_html(void);
 String buttons_nav_link(void);
 void   buttons_save_request(AsyncWebServerRequest *request);
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-// Called from the generated lane screen so its labels use the saved values
-void buttons_apply_page1(void);
-#ifdef __cplusplus
-}
-#endif
-
 #endif // CUSTOM_BUTTONS_H
