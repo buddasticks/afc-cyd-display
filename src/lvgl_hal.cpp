@@ -33,7 +33,7 @@ static bool lv_initialized = false;
 #endif
 
 // Set to 1 to print raw and mapped touch coordinates over serial.
-#define TOUCH_DEBUG 1
+#define TOUCH_DEBUG 0
 // Set to 1 to mirror touch Y. Needed with SUNTON_TFT_ROTATION 1 and touch offset 2.
 #define TOUCH_FLIP_Y 1
 
